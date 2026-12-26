@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit • Personal assistants</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#211954;--purple:#27187e;--blue:#758bfd;--sky:#aeb8fe;--mist:#f1f2f6;--orange:#ff8600;--muted:#706e87;--line:#e9e9f2}
+body{margin:0;background:#fafafe;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;display:flex;align-items:center;gap:10px;text-align:left;padding:0;transition:.18s}
+button:hover{color:#5543ce;background:#f4f3ff}
+button:active{transform:scale(.98)}
+svg{flex:none;display:block}
+aside{position:fixed;inset:0 auto 0 0;width:246px;background:white;border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:4}
+nav{overflow:auto;padding:0 17px 18px;flex:1}
+.logo{padding:27px 27px 35px;font-size:27px;font-weight:750;letter-spacing:-1.4px;color:var(--purple)}
+.row,.between,.logo,.who{display:flex;align-items:center;gap:11px}
+.between{justify-content:space-between}
+nav button,.profile{overflow-wrap:anywhere;width:100%;padding:12px 14px;border-radius:12px;font-weight:500;gap:13px}
+nav button+button{margin-top:4px}
+.active{background:#efefff;color:var(--purple);font-weight:650}
+.label{font-size:11px;font-weight:bold;letter-spacing:1.5px;color:#88859e;text-transform:uppercase;margin:30px 13px 13px}
+.who{padding:8px 11px;font-size:14px}
+small,.muted,time{color:var(--muted);font-size:13px}
+strong,small{display:block}
+.who small{font-size:12px}
+.profile{border-top:1px solid var(--line);border-radius:0;padding:19px 26px;font-size:14px}
+.initial{display:grid;place-items:center;border-radius:50%;background:#e5e7ff;color:var(--purple);width:36px;height:36px;font-weight:600}
+main{margin-left:246px;padding:0 clamp(24px,4vw,78px) 145px}
+.wrap{max-width:1180px;margin:auto}
+header{height:87px;font-weight:650;font-size:19px;letter-spacing:-.4px}
+.icon{width:38px;height:38px;justify-content:center;border-radius:50%;position:relative}
+.dot:after{content:"";position:absolute;right:7px;top:6px;background:var(--orange);width:7px;height:7px;border:2px solid white;border-radius:50%}
+.primary,.secondary,.chip{border-radius:11px;font-size:14px;font-weight:600;justify-content:center;padding:11px 16px}
+.primary{background:var(--purple);color:white}
+.primary:hover{background:#4434a3;color:white}
+.secondary,.chip{background:white;border:1px solid #dcddec}
+.chip{font-size:13px;padding:8px 12px;border-radius:20px}
+.hero{position:relative;isolation:isolate;border-radius:25px;overflow:hidden;background:#e8eaff;padding:30px 4%;color:var(--purple)}
+.scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.date{font-size:14px;font-weight:550}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,3.2vw,48px);letter-spacing:-.05em;line-height:1.14;margin:15px 0 10px}
+.hero p{font-size:16px;max-width:46%;color:#484370;line-height:1.55}
+.hero button{margin-top:24px}
+h2{overflow-wrap:anywhere;font-size:21px;letter-spacing:-.65px}
+h3{font-size:16px;letter-spacing:-.25px}
+.columns{display:grid;grid-template-columns:1.06fr 1fr;gap:3.5%;margin-top:27px}
+.panel,.card,.box{background:white;border:1px solid var(--line);border-radius:19px;box-shadow:0 3px 9px #22185f03}
+.panel,.card{margin-top:16px}
+.panel{padding:3px 21px}
+.event{display:flex;align-items:center;gap:14px;position:relative;padding:19px 0}
+.event+.event{border-top:1px solid var(--line)}
+.event time{width:60px;flex:none;font-size:13px;font-weight:500}
+.event button:nth-child(2){flex:1}
+.event button:nth-child(2){min-width:0;overflow-wrap:anywhere}.event strong{font-size:15px;line-height:1.4;margin-bottom:3px}
+.badge{width:41px;height:41px;border-radius:13px;background:#eef0ff;color:#4a46ac;display:grid;place-items:center;flex:none}
+.warm{background:#fff1df;color:#cf6700}
+.check{border-radius:50%;width:21px;height:21px;border:1.5px solid #c6c6d9;justify-content:center;flex:none}
+.done .check{background:var(--blue);border-color:var(--blue);color:white}
+.done strong{text-decoration:line-through;color:var(--muted)}
+.link{font-size:14px;font-weight:550;color:#5047ac;border-radius:7px;gap:5px;padding:5px}
+.card,.box{padding:15px 20px}
+.card p,.box p{font-size:14px;color:#575572;line-height:1.6;margin:12px 0}
+.card .link{padding:2px 0}
+.card .row small{display:inline}
+.dock{position:fixed;bottom:0;left:246px;right:0;padding:36px 5% 25px;background:linear-gradient(transparent,#fafafe 55%);pointer-events:none;z-index:2}
+.composer{display:flex;gap:12px;align-items:center;padding:11px 13px 11px 16px;background:white;border:1px solid #d5d6f3;box-shadow:0 8px 30px #27187e13;border-radius:22px;max-width:800px;margin:auto;pointer-events:auto}
+.composer input{min-width:0;flex:1;border:0;outline:none;padding:8px 0}
+.composer:focus-within{border-color:var(--blue)}
+.send{border-radius:14px;padding:12px}
+dialog{border:0;color:inherit;width:min(540px,96vw);max-height:92dvh;padding:0;border-radius:23px;box-shadow:0 10px 60px #16134525}
+dialog::backdrop,#shade{background:#19133855;backdrop-filter:blur(3px)}
+dialog[open]{display:flex;flex-direction:column}
+.top{padding:17px 22px;border-bottom:1px solid var(--line)}
+.body{overflow:auto;padding:22px}
+.stack{display:grid;gap:15px}
+label{display:block;font-size:14px;font-weight:600}
+.field{width:100%;padding:11px;border:1px solid #dadbea;border-radius:10px;margin-top:5px;background:white;font-weight:400}
+textarea{min-height:85px;resize:vertical}
+input[type=checkbox]{accent-color:var(--purple)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags label{background:var(--mist);border-radius:8px;padding:7px;font-weight:500}
+.bubble{max-width:85%;border-radius:16px 16px 16px 3px;background:var(--mist);padding:12px 16px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.mine{margin-left:auto;background:var(--purple);color:white;border-radius:16px 16px 3px 16px}
+footer{padding:0 18px 18px}
+footer .composer{margin-top:14px;box-shadow:none}
+footer .send{padding:9px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));gap:16px;margin-top:22px}
+.box{overflow-wrap:anywhere}
+.mobile,#shade{display:none}
+@media(max-width:1100px){aside{width:210px}main{margin-left:210px;padding-inline:25px}.dock{left:210px}.columns{gap:18px}.panel{padding:0 14px}.event{gap:8px}.event button:nth-child(2){min-width:0;overflow-wrap:anywhere}.event strong{font-size:14px}.event .badge{width:34px;height:34px}.who{padding:6px}.hero p{max-width:57%}}
+@media(max-width:960px){aside{display:none;width:245px}aside.open{display:flex}.open+#shade{display:block;position:fixed;inset:0;z-index:3}main{margin:0}.dock{left:0}.mobile{display:flex}}
+@media(max-width:760px){.columns{display:block;margin-top:23px}.columns section+section{margin-top:26px}main{padding:0 16px 120px}header{height:68px;font-size:17px}.hero{padding:24px 21px 120px;border-radius:20px}.hero p{max-width:100%;font-size:14px}.scene{top:auto;height:160px;width:155%;left:-55%;mask-image:linear-gradient(transparent,#000 32%)}h1{font-size:clamp(24px,6.7vw,35px);margin:12px 0 8px}.hero button{margin-top:16px;font-size:13px;padding:10px 13px}.date{font-size:13px}.dock{padding:24px 14px 14px}.composer{padding:8px 10px;gap:8px}.composer input{font-size:16px}.event{gap:10px;padding:16px 0}.event time{width:54px;font-size:12px}.event small{font-size:12px}.event button{gap:8px}.body{padding:17px}.top{padding:14px}.between{gap:6px}h2{font-size:19px}}
+</style>
+</head>
+<body>
+<aside></aside><div id="shade" data-act="close"></div>
+<main><div class="wrap"></div></main>
+<div class="dock"></div>
+<dialog></dialog>
+<script>
+/*ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+const icons={"House":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","Users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","RefreshCw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","Plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","Bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>","ArrowUp":"<path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/>","ArrowRight":"<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>","Settings2":"<path d=\"M14 17H5\"/><path d=\"M19 7h-9\"/><circle cx=\"17\" cy=\"17\" r=\"3\"/><circle cx=\"7\" cy=\"7\" r=\"3\"/>","Settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","Sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","ChevronRight":"<path d=\"m9 18 6-6-6-6\"/>","X":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","Check":"<path d=\"M20 6 9 17l-5-5\"/>","Dumbbell":"<path d=\"M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z\"/><path d=\"m2.5 21.5 1.4-1.4\"/><path d=\"m20.1 3.9 1.4-1.4\"/><path d=\"M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z\"/><path d=\"m9.6 14.4 4.8-4.8\"/>","CookingPot":"<path d=\"M2 12h20\"/><path d=\"M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\"/><path d=\"m4 8 16-4\"/><path d=\"m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8\"/>","Phone":"<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>","Popcorn":"<path d=\"M18 8a2 2 0 0 0 0-4 2 2 0 0 0-4 0 2 2 0 0 0-4 0 2 2 0 0 0-4 0 2 2 0 0 0 0 4\"/><path d=\"M10 22 9 8\"/><path d=\"m14 22 1-14\"/><path d=\"M20 8c.5 0 .9.4.8 1l-2.6 12c-.1.5-.7 1-1.2 1H7c-.6 0-1.1-.4-1.2-1L3.2 9c-.1-.6.3-1 .8-1Z\"/>","Trees":"<path d=\"M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z\"/><path d=\"M7 16v6\"/><path d=\"M13 19v3\"/><path d=\"M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5\"/>","CalendarDays":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/>","Menu":"<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>","Clock":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>","SlidersHorizontal":"<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>","Sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>","Heart":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\"/>","BookOpen":"<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>","Trash2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","MessageCircle":"<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/>","Wallet":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>","Pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","Moon":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>","CloudSun":"<path d=\"M12 2v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"M20 12h2\"/><path d=\"m19.07 4.93-1.41 1.41\"/><path d=\"M15.947 12.65a4 4 0 0 0-5.925-4.128\"/><path d=\"M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z\"/>"}
+icons.Waves='<path d="M2 6q2-3 5 0t5 0 5 0 5 0M2 12q2-3 5 0t5 0 5 0 5 0M2 18q2-3 5 0t5 0 5 0 5 0"/>'
+const $=s=>document.querySelector(s)
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const svg=(inner,size,view=48)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 ${view} ${view}">${inner}</svg>`
+const icon=(name,size=19)=>svg('<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</g>',size,24)
+const logo=svg('<circle cx="24" cy="24" r="15" fill="#27187e"/><ellipse cx="24" cy="24" rx="24" ry="9" transform="rotate(-35 24 24)" fill="none" stroke="#758bfd" stroke-width="3"/><circle cx="39" cy="9" r="5" fill="#ff8600"/>',37)
+function face(i,size=38){
+ const colors=['#8797ff','#ffae59','#aeb8fe','#9ecce3','#c7acf9','#ffa493','#ffcb72','#accfc0']
+ const hats=[
+ '<path fill="#fff" d="M23 8q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11"/><path fill="#ffda80" d="M34 6l1.5 4L40 12l-4.5 1.5L34 18l-2-4.5-4-1.5 4-2Z"/>',
+ '<path fill="white" stroke="#d99e70" d="M14 19v-4C3 10 13 1 18 6Q24-2 30 6C38 2 43 13 34 15v4Z"/>',
+ '<path fill="#27187e" d="M8 23q15-6 32 0l-2-6q-14-6-28 0Z"/><path stroke="#fff" d="M12 19q12-4 24 0"/>',
+ '<path fill="#27187e" d="M7 23l1 5q5 6 13 0l2-4h2l2 4q8 6 13 0l1-5Z"/>',
+ '<g stroke="#27187e" fill="none" stroke-width="2"><circle cx="17" cy="26" r="6"/><circle cx="31" cy="26" r="6"/><path d="M23 26h2"/></g>',
+ '<path stroke="#342368" stroke-width="4" fill="none" d="M7 28V21a17 17 0 0 1 34 0v7"/><rect x="3" y="22" width="7" height="12" rx="3" fill="#342368"/><rect x="38" y="22" width="7" height="12" rx="3" fill="#342368"/>',
+ '<path fill="#f56d50" d="M33 18C15 5 33 2 33 9 36 1 48 8 33 18"/>',
+ '<path fill="#35855e" d="M23 15Q10 14 14 4q10 0 10 10Q25 3 35 5q0 10-12 10"/>']
+ let j=i%8
+ return svg(`<circle cx="24" cy="24" r="24" fill="${colors[j]}" fill-opacity=".23"/><path fill="${colors[j]}" d="M6 32Q6 12 23 11q17-1 19 20C45 48 3 49 6 32"/><g stroke="#25175d" stroke-width="2.7" stroke-linecap="round" fill="none"><path d="M17 ${j?25:29}v2M31 ${j?25:29}v2"/><path stroke-width="1.8" d="M21 33q3 3.5 6 0"/></g>${hats[j]}`,size)
+}
+function landscape(){
+ const trees=(x,y,n,h,step,c)=>Array.from({length:n},(_,i)=>`<use href="#fir" fill="${c}" transform="translate(${x+i*step} ${y+5*Math.sin(i)}) scale(${h*(.65+.35*Math.cos(i*8))})"/>`).join('')
+ return `<svg class="scene" viewBox="0 0 1000 290" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#acbbff"/><stop offset=".62" stop-color="#ffe4d1"/></linearGradient>
+ <linearGradient id="veil"><stop stop-color="#e8eaff"/><stop offset=".415" stop-color="#e8eaff"/><stop offset=".635" stop-color="#e8eaff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#ffe3ce"/><stop offset=".5" stop-color="#bdc7ff"/><stop offset="1" stop-color="#788dfa"/></linearGradient>
+ <path id="fir" d="M0 0l-1-12h-14l8-13h-5l8-14h-5l9-29 9 29H4l8 14H7l8 13H1L1 0"/>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h1000v290H0z"/>
+ <circle fill="#fff3cb" cx="755" cy="105" r="49"/>
+ <g fill="white" opacity=".66"><path d="M811 65q14-11 32-10 22-33 56-8 16-5 28 7l53 11Z"/><path d="M500 91q30-12 50-11 18-26 51-9 18-2 32 11l52 9Z"/><path d="M660 37q20-10 31-5l23 5Z"/></g>
+ <path fill="#a4aff2" d="M340 179L520 103l63 26 60-22 108 57 114-62 135 35v100H340Z"/>
+ <path fill="#7889e5" d="M400 115l143 25 65 29 35-6 90 35 100-59 55-12 63-40 49-6v147H400Z"/>
+ <path fill="#5657ba" d="M390 140Q560 150 711 211H390ZM775 205Q900 166 1000 114V220Z"/>
+ <path fill="url(#lake)" d="M330 202h670v88H330Z"/>
+ <path fill="#fff2d6" d="M720 205h75l-40 3 29 3-61 1 38 3-17 4 42 1-68 2 43 3-15 3 31 1-70 1 40-5-39-7 38-9Z"/>
+ <path stroke="#f6edff" stroke-width="2" d="M661 217h29m88 21h43m-173 6h75m-8 12h49m-64 18h35m39-61h40"/>
+ ${trees(493,202,18,.66,9,'#5657ba')}${trees(849,202,20,.9,8,'#5657ba')}
+ <path fill="#383592" d="M405 176q143-3 247 51l-42 6 100 57H370ZM1000 161l-168 59 168 19Z"/>
+ ${trees(430,233,16,1.55,12,'#383592')}${trees(904,219,10,1.65,10,'#383592')}
+ <path fill="#27187e" d="M1000 198Q890 229 790 261l-50 29h260ZM360 192q150 5 310 98H360Z"/>
+ ${trees(966,269,4,3.2,14,'#24186c')}${trees(459,285,8,2,16,'#27187e')}
+ <path fill="#191454" d="M756 290q140-55 244-44v44Z"/>
+ <path fill="#ff8600" d="M807 262l48-65 41 62Z"/><path fill="#ffba56" d="M855 197l63 9 38 48-60 5Z"/><path fill="#352275" d="M825 261l30-53 17 52Z"/><path stroke="#fff2bd" fill="none" d="M792 264l63-67 49 67"/>
+ <g stroke="#362773" fill="none" stroke-width="2" stroke-linecap="round"><path d="M607 56q7 0 11 6 2-7 10-10M646 73q5-1 9 4 1-6 7-7M635 41q4 0 7 4 2-5 6-6"/></g>
+ <path fill="url(#veil)" d="M0 0h1000v290H0Z"/></svg>`
+}
+// All demo records live in this browser. Each specialist reads only its assigned sample sources.
+const sources=['Calendar','Pantry','Workouts','Free time','Expenses','Watchlist','Contacts','Reading list','Plants']
+const profiles=[
+ ['Nova','Coordinator',[0],'I’ve kept tonight open. Would you like a quiet dinner or a movie night?','Plan a movie night','Let’s pair a quick dinner with a film and leave Sunday morning free.'],
+ ['Pip','Chef',[0,1],'There’s basil and a punnet of tomatoes to use up tonight.','Show me the recipe','Roast the tomatoes with garlic and olive oil at 220°C for 15 minutes. Toss with cooked spaghetti, a splash of pasta water and fresh basil.'],
+ ['Atlas','Trainer',[0,2],'Two strength sessions down this week. Today’s swim rounds it out.','Show swim plan','Try 4 easy lengths, then 6 rounds of 2 steady lengths with a short rest. Finish with 4 easy lengths.'],
+ ['Sunny','Leisure',[0,3],'Your last two weekends were busy. Sunday morning is still free.','Plan a picnic','Pack coffee and fruit, take a book and spend an hour at the park. No bookings or early start needed.'],
+ ['Penny','Finance',[4],'You have $36 left in this week’s $100 dining budget.','Show breakdown','Brunch was $28, takeaway was $24 and coffees were $12. That leaves $36 for the weekend.'],
+ ['Reel','Movies & TV',[5],'You saved three sci-fi films. Arrival is the shortest of the three.','Pick a movie','Arrival is my pick for a thoughtful sci-fi night. Save Interstellar and Dune for a longer evening.'],
+ ['Cleo','Friends & family',[0,6],'Maya’s birthday is next Friday. You both loved that pottery class.','Suggest a gift','A handmade mug with a note about your first pottery class would make a lovely gift.'],
+ ['Fern','Plant care',[8],'The balcony herbs are due for a check.','Check my herbs','Check the top layer of soil and water only if it feels dry. Trim the basil for dinner.'],
+ ['Page','Reading',[7],'You have two chapters left in your current book.','Make time to read','Try one chapter over coffee tomorrow and one before bed.'],
+ ['Scout','Trip planner',[0,3],'You have a free weekend coming up.','Plan a short trip','Take a morning train to the coast, pack lunch and head home before sunset.']
+]
+function assistant(k){
+ const [name,role,scope]=profiles[k]
+ return {name,role,scope,k,limit:k?1:2,tone:k===2?'Direct':'Warm',prompt:k?'Help me with '+role.toLowerCase()+'. Offer one practical idea at a time.':'Combine team suggestions into a realistic day. Protect my downtime.',end:''}
+}
+const initial={
+ agents:profiles.slice(0,7).map((_,i)=>assistant(i)),messages:{},times:['08:00','13:00','19:00'],seen:false,
+ events:[
+ ['09:00','Morning swim','30 min · Pool',2,'Waves',true],
+ ['11:30','Call Mum','Catch up over coffee',6,'Phone'],
+ ['16:00','Walk in the park','45 min · Unplug',3,'Trees'],
+ ['18:30','Tomato basil pasta','25 min · Dinner',1,'CookingPot']
+ ],choices:{},logs:[]
+}
+const key='orbit-demo-v1'
+let state=JSON.parse(localStorage.getItem(key)||'null')||initial
+const save=()=>localStorage.setItem(key,JSON.stringify(state))
+const active=a=>a&&(!a.end||a.end>=localDate())
+function localDate(){let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+const time=t=>((+t.slice(0,2)+11)%12+1)+t.slice(2)+(+t.slice(0,2)>=12?' pm':' am')
+const suggestions=[
+ [6,'A birthday coming up','Maya turns 30 next Friday. How about a handmade mug from the pottery studio you went to together?','Plan gift','14:00','Pick up Maya’s gift','Handmade mug · Pottery studio','Heart'],
+ [5,'Movie night for two','You both saved Arrival. It fits nicely after dinner and finishes before 10 pm.','Plan movie night','20:00','Watch Arrival','Movie night · 1 hr 56 min','Popcorn'],
+ [4,'Room in the budget','There’s $36 left for dining out this week. Want to save it for Sunday brunch?','Review budget'],
+ [3,'An unhurried Sunday','A picnic would give you a slow start tomorrow. Pack the basket tonight?','Plan picnic','19:30','Pack picnic basket','For Sunday morning','Trees']
+]
+const btn=(a,html,cls='',title='')=>`<button type="button" class="${cls}" data-act="${a}" ${title?'aria-label="'+title+'" title="'+title+'"':''}>${html}</button>`
+const ib=(a,n,t)=>btn(a,icon(n),'icon',t)
+const agent=i=>state.agents[i]
+const identity=i=>face(i)+`<span><strong>${esc(agent(i).name)}</strong><small>${esc(agent(i).role)}</small></span>`
+const who=i=>btn('chat:'+i,identity(i),'who')
+const composer=(i,home=false)=>`<form class="composer" data-chat="${i}">${home?face(0,43):''}<input aria-label="Message" required maxlength="1500" placeholder="${home?'Ask '+esc(agent(0).name)+' anything…':'Message '+esc(agent(i).name)+'…'}"><button class="primary send" aria-label="Send message">${icon('ArrowUp',21)}</button></form>`
+const link=(a,t)=>btn(a,t+icon('ArrowRight',16),'link')
+let tab='Today'
+function render(){
+ const {agents,events,times}=state
+ $('aside').innerHTML=`<div class="logo">${logo}Orbit</div><nav>${['Today','My team','Team syncs'].map((t,i)=>btn('tab:'+t,icon(['House','Users','RefreshCw'][i])+t,tab===t?'active':'')).join('')}
+ <div class="label between">Assistants ${btn('add',icon('Plus',17),'','Add assistant')}</div>
+ ${agents.map((a,i)=>active(a)?who(i):'').join('')}
+ ${btn('add',icon('Plus',18)+'Add assistant','link')}</nav>
+ ${btn('settings','<span class="initial">AM</span><strong>Alex Morgan</strong><span style="margin-left:auto">'+icon('Settings',18)+'</span>','profile')}`
+ $('.wrap').innerHTML=`<header class="between"><div class="row">${btn('menu',icon('Menu'),'mobile','Menu')}${tab}</div><div class="row">${ib('alerts','Bell','Notifications').replace('class="icon"',state.seen?'class="icon"':'class="icon dot"')}${btn('chat:0',face(0,32)+'Chat with '+esc(agent(0).name),'secondary')}</div></header>`+
+ (tab==='Today'?today():tab==='My team'?`<div class="between"><h2>Your assistants</h2>${btn('add',icon('Plus')+'Add assistant','primary')}</div><div class="grid">${agents.map((a,i)=>a?`<div class="box"><div class="between"><div class="row">${identity(i)}</div>${ib('edit:'+i,'SlidersHorizontal','Configure')}</div><p>${esc(a.tone)} · ${a.limit} per sync<br>${a.scope.map(s=>sources[s]).join(', ')||'No connected data'}<br>${a.end?'Until '+a.end:'Permanent'}</p>${active(a)?link('chat:'+i,'Chat'):link('edit:'+i,'Expired · Renew')}</div>`:'').join('')}</div>`:syncPage())
+ $('.dock').innerHTML=composer(0,true)
+}
+function today(){
+ return `<div class="hero">${landscape()}<div class="row date">${icon('Sun',20)} Saturday, December 26</div>
+ <h1>Good morning, Alex!</h1><p>${state.events.length} plans for today, with space to unwind. ${state.choices[1]?'Movie night is on the calendar.':'Your team has weekend ideas ready.'}</p>
+ ${btn('log:0',icon('RefreshCw',17)+'Morning sync'+icon('ArrowRight',17),'primary')}</div>
+ <div class="columns"><section><div class="between"><h2>Today’s plan</h2>${btn('event:-1',icon('Plus',17)+'Add plan','link')}</div>
+ <div class="panel">${state.events.map((e,i)=>[e,i]).sort(([a],[b])=>a[0].localeCompare(b[0])).map(([e,i])=>`<div class="event ${e[5]?'done':''}"><time>${time(e[0])}</time>${btn('event:'+i,`<span class="badge ${[1,6].includes(e[3])?'warm':''}">${icon(e[4],20)}</span><span><strong>${esc(e[1])}</strong><small>${esc(e[2])}</small></span>`)}${btn('check:'+i,e[5]?icon('Check',14):'','check',e[5]?'Mark incomplete':'Mark complete')}</div>`).join('')||'<p class="muted">Nothing planned yet.</p>'}</div></section>
+ <section><div class="between"><h2>From your team</h2>${link('all','View all')}</div>${cards(2)}</section></div>`
+}
+function cards(max=10){
+ return suggestions.map(([i,title,detail,action],j)=>state.choices[j]||!active(agent(i))||!hasData(agent(i))?'':`<div class="card"><div class="between"><div class="row">${face(i,36)}<div><strong>${esc(agent(i).name)} <small> · ${esc(agent(i).role)}</small></strong></div></div>${ib('dismiss:'+j,'X','Dismiss')}</div><h3 style="margin-top:6px">${title}</h3><p style="margin-top:4px">${detail}</p>${link(j===2?'chat:4':'idea:'+j,action)}</div>`).filter(Boolean).slice(0,max).join('')||'<div class="card">You’re all caught up.</div>'
+}
+const modal=$('dialog')
+function show(title,html,actions='',foot=''){
+ $('aside').classList.remove('open')
+ modal.innerHTML=`<div class="between top"><h2 class="row">${title}</h2><div class="row">${actions}${ib('close','X','Close')}</div></div><div class="body">${html}</div>${foot?'<footer>'+foot+'</footer>':''}`
+ if(!modal.open)modal.showModal()
+}
+const hasData=a=>a.k>=0&&profiles[a.k][2].every(s=>a.scope.includes(s))
+function chat(i){
+ const a=agent(i),p=profiles[a.k],history=state.messages[i]||[]
+ let intro=i===0&&state.choices[1]==='added'?'Movie night is in your plan. What else would you like to do?':hasData(a)?p[3]:'I’m here to help with '+a.role+'. What would you like to plan?'
+ let chips=hasData(a)&&!(i===0&&state.choices[1])?btn('ask:'+i,p[4],'chip'):''
+ const j=suggestions.findIndex(([id],n)=>id===(i||5)&&!state.choices[n]&&n!==2&&active(agent(id))&&hasData(agent(id)))
+ if(j>=0&&history.length)chips+=btn('idea:'+j,suggestions[j][3],'chip')
+ show(face(i)+esc(a.name),`<small>${esc(a.role)} · Demo conversation</small><div class="bubble">${esc(intro)}</div>`+history.map(([user,msg])=>`<div class="bubble ${user?'mine':''}">${esc(msg)}</div>`).join(''),ib('edit:'+i,'Settings','Assistant settings'),'<div class="tags">'+chips+'</div>'+composer(i))
+ $('.body').scrollTop=$('.body').scrollHeight
+ $('dialog input').focus()
+}
+function send(i,msg){
+ if(!msg.trim())return
+ const a=agent(i)
+ let target=i
+ if(!i)for(const [re,id] of [[/dinner|recipe|cook|pasta/i,1],[/swim|workout|train/i,2],[/weekend|picnic/i,3],[/budget|spend/i,4],[/movie|watch|film/i,5],[/maya|birthday|gift/i,6]])if(re.test(msg)){target=id;break}
+ const b=agent(target)
+ let reply=!active(b)?'That assistant is away. You can update your team in My team.':b.k===-1?'For '+b.role+', what would a good result look like this week?':!hasData(b)?'I need access to '+profiles[b.k][2].filter(s=>!b.scope.includes(s)).map(s=>sources[s]).join(' and ')+' for that sample. You can change access in assistant settings.':profiles[b.k][5]
+ if(!target&&hasData(a)&&/today|plan|schedule/i.test(msg))reply=state.events.filter(e=>!e[5]).sort().map(e=>time(e[0])+' · '+e[1]).join('\n')||'The rest of today is open.'
+ if(target&&target!==i&&active(b))reply=b.name+' suggests: '+reply
+ const history=state.messages[i]??=[]
+ history.push([1,msg],[0,(a.tone==='Playful'?'✨ ':a.tone==='Warm'?'Of course! ':'')+reply])
+ save();chat(i)
+}
+function syncPage(){
+ return `<div class="between"><h2>Daily schedule</h2>${ib('settings','Settings','Sync settings')}</div><div class="grid">${state.times.map((t,i)=>`<div class="box"><div class="row">${icon((i===0?'Sun':i===state.times.length-1?'Moon':'CloudSun'))}<h3>${(i===0?'Morning':i===state.times.length-1?'Evening':'Midday')} sync</h3></div><p>${time(t)} · ${i?'Scheduled':'Briefing ready'}</p>${i?link('settings','Edit schedule'):link('log:0','Read briefing')}</div>`).join('')}</div>
+ <div style="margin-top:30px" class="between"><h2>Sync history</h2>${btn('run',icon('RefreshCw',16)+'Run sync','primary')}</div>
+ ${state.logs.map((log,i)=>btn('log:'+(i+1),'Team sync #'+(state.logs.length-i)+' · '+log.length+' messages'+icon('ChevronRight'),'card')).join('')}${btn('log:0','Morning sync · '+time(state.times[0])+icon('ChevronRight'),'card')}`
+}
+function brief(){
+ let rows=[], used={}
+ const add=(i,m)=>{if(active(agent(i))&& (used[i]||0)<agent(i).limit){rows.push([i,agent(i).name,m]);used[i]=(used[i]||0)+1}}
+ add(0,'What can we fit into Saturday while keeping the evening relaxed?')
+ state.agents.forEach((a,i)=>{if(i&&active(a))add(i,!hasData(a)?'No connected update for '+a.role+'.':profiles[a.k][3])})
+ const available=i=>used[i]&&hasData(agent(i))
+ add(0,available(1)&&available(5)?'The pasta takes 25 minutes. '+(state.choices[1]==='added'?'Arrival is booked in the plan after dinner.':state.choices[1]?'I’ll leave the rest of the evening open.':'That leaves time for the film at 8. Shall I add it?'):'I’ll keep some space between plans for you to unwind.')
+ return rows
+}
+function log(n){
+ const rows=n?state.logs[n-1]:brief()
+ show(n?'Team sync':'Morning sync',`<small>${rows.length} messages · ${new Set(rows.map(r=>r[0])).size} assistants</small>`+rows.map(([i,name,m])=>`<div class="row" style="align-items:start;margin-top:19px">${face(i)}<div><strong>${esc(name)}</strong>${esc(m)}</div></div>`).join('')+'<br>'+link('all','Review suggestions'))
+}
+const field=(title,name,value='',type='text',extra='')=>`<label>${title}<input class="field" name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`
+const select=(title,name,items,val)=>`<label>${title}<select class="field" name="${name}">${items.map((v,i)=>`<option value="${i}" ${i===val?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`
+function form(title,body,submit,fn){
+ show(title,'<form class="stack" id="editor">'+body+'<button class="primary">'+submit+'</button></form>')
+ $('#editor').onsubmit=e=>{e.preventDefault();if(fn(new FormData(e.target))===false)return;save();render();modal.close()}
+}
+function configure(i,k){
+ const a=i<0?k<0?{...assistant(7),k,name:'',role:'',scope:[],prompt:''}:assistant(k):agent(i)
+ const tones=['Warm','Direct','Playful']
+ form(i<0?'New assistant':'Edit assistant',field('Name','name',a.name,'text','required maxlength="24" pattern=".*\\S.*"')+field('Role','role',a.role,'text','required maxlength="35" pattern=".*\\S.*"')+
+ select('Personality','tone',tones,tones.indexOf(a.tone))+
+ `<label>System instructions<textarea class="field" name="prompt" maxlength="2000">${esc(a.prompt)}</textarea></label>
+ <div><strong>Data access</strong><small>Choose which sample sources this assistant can use.</small></div>
+ <div class="tags">${sources.map((s,j)=>`<label><input type="checkbox" name="scope" value="${j}" ${a.scope.includes(j)?'checked':''}> ${s}</label>`).join('')}</div>`+
+ field('Maximum messages per sync','limit',a.limit,'number','required min="0" max="5"')+
+ (i===0?'':field('Active through · leave blank for permanent','end',a.end,'date','min="'+localDate()+'"'))+
+ '<small>Zero silences this assistant in syncs. Instructions are saved for a future AI connection. Demo replies follow preset scripts.</small>'+
+ (i>0?btn('remove:'+i,'Remove assistant','link'):''),i<0?'Add assistant':'Save changes',f=>{
+ state.agents[i<0?state.agents.length:i]={...a,name:f.get('name').trim(),role:f.get('role').trim(),scope:f.getAll('scope').map(Number),limit:+f.get('limit'),tone:tones[+f.get('tone')],end:f.get('end')||'',prompt:f.get('prompt')}
+ tab='My team'
+ })
+}
+function settings(){
+ form('Daily syncs',field('Morning','am',state.times[0],'time','required')+field('Midday · optional','mid',state.times[1],'time')+field('Evening','pm',state.times[2],'time','required')+'<small>Choose two or three daily syncs in chronological order. This demo saves your schedule locally. Use Run sync to simulate a meeting.</small><small id="error"></small>','Save schedule',f=>{
+ const t=[...f.values()].filter(Boolean)
+ if(t.some((v,i)=>i&&v<=t[i-1])){$('#error').textContent='Choose times in increasing order.';return false}
+ state.times=t
+ })
+}
+function plan(i,j){
+ const s=suggestions[j]
+ const e=s?[s[4],s[5],s[6],s[0],s[7],false,j]:state.events[i]||['12:00','','',0,'CalendarDays']
+ form(i<0?'Add to today':'Edit plan',(s?'<p>'+s[2]+'</p>':'')+field('Plan','name',e[1],'text','required maxlength="64" pattern=".*\\S.*"')+field('Time','t',e[0],'time','required')+field('Details','detail',e[2],'text','maxlength="100"')+
+ (active(agent(e[3]))?link('chat:'+e[3],'Ask '+esc(agent(e[3]).name)):'')+(i>=0?btn('delete:'+i,'Remove plan','link'):''),i<0?'Add to plan':'Save changes',f=>{
+ state.events[i<0?state.events.length:i]=[f.get('t'),f.get('name'),f.get('detail'),...e.slice(3)]
+ if(s)state.choices[j]='added'
+ tab='Today';window.scrollTo(0,0)
+ })
+}
+document.addEventListener('submit',e=>{
+ if(!e.target.matches('.composer'))return
+ e.preventDefault()
+ const input=e.target.querySelector('input')
+ send(+e.target.dataset.chat,input.value);input.value=''
+})
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]')
+ if(!b)return
+ const [act,id]=b.dataset.act.split(':'),i=+id
+ const close=()=>{modal.close();$('aside').classList.remove('open')}
+ const actions={
+ menu:()=>$('aside').classList.add('open'),close,
+ tab:()=>{close();tab=id;window.scrollTo(0,0)},
+ add:()=>show('Add assistant','<div class="stack">'+btn('new:-1',icon('Plus')+'Create from scratch','primary')+'<small>Start from a template</small>'+[7,8,9,1,2,3,4,5,6].map(k=>btn('new:'+k,face(k)+'<span><strong>'+profiles[k][1]+'</strong><small>'+profiles[k][4]+'</small></span>','who')).join('')+'</div>'),
+ new:()=>configure(-1,i),edit:()=>configure(i),settings,
+ remove:()=>show('Remove assistant?','<div class="stack">This removes '+esc(agent(i).name)+' and their chat. Saved syncs and plans stay in place.'+btn('confirm:'+i,'Remove','primary')+'</div>'),
+ confirm:()=>{state.agents[i]=null;delete state.messages[i];close()},
+ chat:()=>chat(i),ask:()=>send(i,profiles[agent(i).k][4]),
+ event:()=>plan(i),idea:()=>plan(-1,i),
+ delete:()=>{const [ev]=state.events.splice(i,1);delete state.choices[ev[6]];close()},
+ check:()=>state.events[i][5]=!state.events[i][5],
+ all:()=>show('From your team',cards()),
+ dismiss:()=>{state.choices[i]='dismissed';if(modal.open)actions.all()},
+ alerts:()=>{state.seen=true;show('Notifications',btn('log:0',icon('Sun')+'Your morning sync is ready','secondary')+cards())},
+ run:()=>{state.logs.unshift(brief());log(1)},log:()=>log(i)
+ }
+ actions[act]()
+ save();render()
+})
+render()
+</script>
+</body>
+</html>
