@@ -94,6 +94,31 @@ footer .send{padding:9px}
 @media(max-width:1100px){aside{width:210px}main{margin-left:210px;padding-inline:25px}.dock{left:210px}.columns{gap:18px}.panel{padding:0 14px}.event{gap:8px}.event button:nth-child(2){min-width:0;overflow-wrap:anywhere}.event strong{font-size:14px}.event .badge{width:34px;height:34px}.who{padding:6px}.hero p{max-width:57%}}
 @media(max-width:960px){aside{display:none;width:245px}aside.open{display:flex}.open+#shade{display:block;position:fixed;inset:0;z-index:3}main{margin:0}.dock{left:0}.mobile{display:flex}}
 @media(max-width:760px){.columns{display:block;margin-top:23px}.columns section+section{margin-top:26px}main{padding:0 16px 120px}header{height:68px;font-size:17px}.hero{padding:24px 21px 120px;border-radius:20px}.hero p{max-width:100%;font-size:14px}.scene{top:auto;height:160px;width:155%;left:-55%;mask-image:linear-gradient(transparent,#000 32%)}h1{font-size:clamp(24px,6.7vw,35px);margin:12px 0 8px}.hero button{margin-top:16px;font-size:13px;padding:10px 13px}.date{font-size:13px}.dock{padding:24px 14px 14px}.composer{padding:8px 10px;gap:8px}.composer input{font-size:16px}.event{gap:10px;padding:16px 0}.event time{width:54px;font-size:12px}.event small{font-size:12px}.event button{gap:8px}.body{padding:17px}.top{padding:14px}.between{gap:6px}h2{font-size:19px}}
+.board{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:23px;align-items:start}
+.board .panel{margin:0;padding:0}
+.boardhead,.post{padding:21px 24px}
+.readonly{background:#eef0ff;color:#5047ac;padding:5px 11px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap}
+.post{display:flex;gap:14px;border-top:1px solid var(--line);scroll-margin-top:30px}
+.post>div{min-width:0;flex:1}
+.post p,.thread p{margin-top:6px;line-height:1.6;color:#444262;overflow-wrap:anywhere}
+.byline,.room{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:14px;overflow-wrap:anywhere}
+.byline time,.room time{margin-left:auto;font-size:12px}
+.reply{margin:7px 0;color:#595493;font-size:13px;background:#f5f5ff;border-left:2px solid var(--sky);padding:4px 9px;overflow-wrap:anywhere}
+.decision{background:#efefff;border-radius:0 0 19px 19px}
+.rail{display:grid;gap:16px;position:sticky;top:18px}
+.room{padding:9px 6px;border-radius:9px;width:100%}
+.rail .primary{width:100%;margin-top:12px}
+.rail .box:last-child{max-height:42vh;overflow:auto}
+.thread{display:flex;flex-direction:column;margin:0 auto;height:calc(100dvh - 115px);max-width:820px;min-height:340px;padding:0}
+.thread .body{flex:1;padding:22px 6%}
+.thread footer{padding:15px 5% 20px}
+.thread .bubble{width:fit-content}
+.thread .top{overflow-wrap:anywhere}
+.thread .bubble:not(.mine){background:#eef0ff}
+body:has(.thread) main{padding-bottom:15px}
+nav .who.active{background:#efefff}
+@media(max-width:1070px){.board{grid-template-columns:1fr}.rail{position:static;grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.rail{grid-template-columns:1fr}.boardhead,.post{padding:16px 12px}.post{gap:8px}.post svg{width:31px}.post p{font-size:14px}.thread{height:calc(100dvh - 85px)}.thread .top{padding:13px}.thread footer{padding:10px}.thread .composer{margin-top:8px}.thread .tags{gap:4px}.thread .chip{font-size:12px}}
 </style>
 </head>
 <body>
@@ -211,7 +236,7 @@ const profiles=[
 ]
 function assistant(k){
  const [name,role,scope]=profiles[k]
- return {name,role,scope,k,limit:k?1:2,tone:k===2?'Direct':'Warm',prompt:k?'Help me with '+role.toLowerCase()+'. Offer one practical idea at a time.':'Combine team suggestions into a realistic day. Protect my downtime.',end:''}
+ return {name,role,scope,k,limit:2,tone:k===2?'Direct':'Warm',prompt:k?'Help me with '+role.toLowerCase()+'. Offer one practical idea at a time.':'Combine team suggestions into a realistic day. Protect my downtime.',end:''}
 }
 const initial={
  agents:profiles.slice(0,7).map((_,i)=>assistant(i)),messages:{},times:['08:00','13:00','19:00'],seen:false,
@@ -238,20 +263,23 @@ const btn=(a,html,cls='',title='')=>`<button type="button" class="${cls}" data-a
 const ib=(a,n,t)=>btn(a,icon(n),'icon',t)
 const agent=i=>state.agents[i]
 const identity=i=>face(i)+`<span><strong>${esc(agent(i).name)}</strong><small>${esc(agent(i).role)}</small></span>`
-const who=i=>btn('chat:'+i,identity(i),'who')
+const who=i=>btn('chat:'+i,identity(i),'who '+(tab==='Direct chat'&&current===i?'active':''))
 const composer=(i,home=false)=>`<form class="composer" data-chat="${i}">${home?face(0,43):''}<input aria-label="Message" required maxlength="1500" placeholder="${home?'Ask '+esc(agent(0).name)+' anything…':'Message '+esc(agent(i).name)+'…'}"><button class="primary send" aria-label="Send message">${icon('ArrowUp',21)}</button></form>`
 const link=(a,t)=>btn(a,t+icon('ArrowRight',16),'link')
-let tab='Today'
+let tab='Today',current=0
 function render(){
+ if(tab==='Direct chat'&&!active(agent(current)))tab='My team'
  const {agents,events,times}=state
  $('aside').innerHTML=`<div class="logo">${logo}Orbit</div><nav>${['Today','My team','Team syncs'].map((t,i)=>btn('tab:'+t,icon(['House','Users','RefreshCw'][i])+t,tab===t?'active':'')).join('')}
- <div class="label between">Assistants ${btn('add',icon('Plus',17),'','Add assistant')}</div>
+ <div class="label between">Direct chats ${btn('add',icon('Plus',17),'','Add assistant')}</div>
  ${agents.map((a,i)=>active(a)?who(i):'').join('')}
  ${btn('add',icon('Plus',18)+'Add assistant','link')}</nav>
  ${btn('settings','<span class="initial">AM</span><strong>Alex Morgan</strong><span style="margin-left:auto">'+icon('Settings',18)+'</span>','profile')}`
- $('.wrap').innerHTML=`<header class="between"><div class="row">${btn('menu',icon('Menu'),'mobile','Menu')}${tab}</div><div class="row">${ib('alerts','Bell','Notifications').replace('class="icon"',state.seen?'class="icon"':'class="icon dot"')}${btn('chat:0',face(0,32)+'Chat with '+esc(agent(0).name),'secondary')}</div></header>`+
- (tab==='Today'?today():tab==='My team'?`<div class="between"><h2>Your assistants</h2>${btn('add',icon('Plus')+'Add assistant','primary')}</div><div class="grid">${agents.map((a,i)=>a?`<div class="box"><div class="between"><div class="row">${identity(i)}</div>${ib('edit:'+i,'SlidersHorizontal','Configure')}</div><p>${esc(a.tone)} · ${a.limit} per sync<br>${a.scope.map(s=>sources[s]).join(', ')||'No connected data'}<br>${a.end?'Until '+a.end:'Permanent'}</p>${active(a)?link('chat:'+i,'Chat'):link('edit:'+i,'Expired · Renew')}</div>`:'').join('')}</div>`:syncPage())
- $('.dock').innerHTML=composer(0,true)
+ $('.wrap').innerHTML=`<header class="between"><div class="row">${btn('menu',icon('Menu'),'mobile','Menu')}${tab}</div><div class="row">${ib('alerts','Bell','Notifications').replace('class="icon"',state.seen?'class="icon"':'class="icon dot"')}${tab==='Today'||tab==='My team'?btn('chat:0',face(0,32)+'Chat with '+esc(agent(0).name),'secondary'):''}</div></header>`+
+ (tab==='Direct chat'?conversation(current):tab==='Today'?today():tab==='My team'?`<div class="between"><h2>Your assistants</h2>${btn('add',icon('Plus')+'Add assistant','primary')}</div><div class="grid">${agents.map((a,i)=>a?`<div class="box"><div class="between"><div class="row">${identity(i)}</div>${ib('edit:'+i,'SlidersHorizontal','Configure')}</div><p>${esc(a.tone)} · ${a.limit} per sync<br>${a.scope.map(s=>sources[s]).join(', ')||'No connected data'}<br>${a.end?'Until '+a.end:'Permanent'}</p>${active(a)?link('chat:'+i,'Chat'):link('edit:'+i,'Expired · Renew')}</div>`:'').join('')}</div>`:syncPage())
+ $('.dock').hidden=tab!=='Today'
+ $('.dock').innerHTML=tab==='Today'?composer(0,true):''
+ if(tab==='Direct chat'){$('.thread .body').scrollTop=$('.thread .body').scrollHeight}
 }
 function today(){
  return `<div class="hero">${landscape()}<div class="row date">${icon('Sun',20)} Saturday, December 26</div>
@@ -272,45 +300,121 @@ function show(title,html,actions='',foot=''){
 }
 const hasData=a=>a.k>=0&&profiles[a.k][2].every(s=>a.scope.includes(s))
 function chat(i){
+ modal.close()
+ $('aside').classList.remove('open')
+ current=i
+ tab='Direct chat'
+ window.scrollTo(0,0)
+}
+function conversation(i){
  const a=agent(i),p=profiles[a.k],history=state.messages[i]||[]
  let intro=i===0&&state.choices[1]==='added'?'Movie night is in your plan. What else would you like to do?':hasData(a)?p[3]:'I’m here to help with '+a.role+'. What would you like to plan?'
  let chips=hasData(a)&&!(i===0&&state.choices[1])?btn('ask:'+i,p[4],'chip'):''
  const j=suggestions.findIndex(([id],n)=>id===(i||5)&&!state.choices[n]&&n!==2&&active(agent(id))&&hasData(agent(id)))
+ if(!i)chips+=btn('recap','Summarize the last sync','chip')
  if(j>=0&&history.length)chips+=btn('idea:'+j,suggestions[j][3],'chip')
- show(face(i)+esc(a.name),`<small>${esc(a.role)} · Demo conversation</small><div class="bubble">${esc(intro)}</div>`+history.map(([user,msg])=>`<div class="bubble ${user?'mine':''}">${esc(msg)}</div>`).join(''),ib('edit:'+i,'Settings','Assistant settings'),'<div class="tags">'+chips+'</div>'+composer(i))
- $('.body').scrollTop=$('.body').scrollHeight
- $('dialog input').focus()
+ return `<section class="thread panel"><div class="between top"><div class="row">${identity(i)}</div>
+ ${ib('edit:'+i,'SlidersHorizontal','Assistant settings')}</div>
+ <div class="body" role="log" aria-label="Conversation with ${esc(a.name)}">
+ <small>One-to-one demo · Messages stay out of team syncs</small>
+ <div class="bubble">${esc(intro)}</div>
+ ${history.map(([user,msg])=>`<div class="bubble ${user?'mine':''}">${esc(msg)}</div>`).join('')}</div>
+ <footer><div class="tags">${chips}</div>${composer(i)}</footer></section>`
 }
 function send(i,msg){
- if(!msg.trim())return
+ if(!msg.trim()||!active(agent(i)))return
  const a=agent(i)
  let target=i
  if(!i)for(const [re,id] of [[/dinner|recipe|cook|pasta/i,1],[/swim|workout|train/i,2],[/weekend|picnic/i,3],[/budget|spend/i,4],[/movie|watch|film/i,5],[/maya|birthday|gift/i,6]])if(re.test(msg)){target=id;break}
  const b=agent(target)
  let reply=!active(b)?'That assistant is away. You can update your team in My team.':b.k===-1?'For '+b.role+', what would a good result look like this week?':!hasData(b)?'I need access to '+profiles[b.k][2].filter(s=>!b.scope.includes(s)).map(s=>sources[s]).join(' and ')+' for that sample. You can change access in assistant settings.':profiles[b.k][5]
  if(!target&&hasData(a)&&/today|plan|schedule/i.test(msg))reply=state.events.filter(e=>!e[5]).sort().map(e=>time(e[0])+' · '+e[1]).join('\n')||'The rest of today is open.'
+ if(!target&&/sync|team discussion/i.test(msg)){
+  const latest=state.logs[0]||state.morning
+  const decision=(latest.rows||latest).find(row=>row[5])
+  reply=decision?decision[2]:'There’s no coordinator summary for that discussion yet.'
+ }
  if(target&&target!==i&&active(b))reply=b.name+' suggests: '+reply
  const history=state.messages[i]??=[]
  history.push([1,msg],[0,(a.tone==='Playful'?'✨ ':a.tone==='Warm'?'Of course! ':'')+reply])
- save();chat(i)
+ save();chat(i);render();$('.thread input').focus()
+}
+// Store the speaker and reply target with each message so old meetings survive roster changes.
+function brief(start){
+ const rows=[], used={}
+ function post(i,text,parent=-1,summary=false){
+  const a=agent(i)
+  if(!active(a)||(used[i]||0)>=a.limit||!hasData(a))return -1
+  used[i]=(used[i]||0)+1
+  rows.push([i,a.name,text,parent,a.role,summary])
+  return rows.length-1
+ }
+ const opening=agent(0).limit>1?post(0,state.morning?'Let’s check the plan again. What’s still worth suggesting to Alex?':'Alex wants a slower weekend. What should we make room for, and what can wait?'):-1
+ const rest=post(3,'Both of Alex’s last two weekends were packed. I’d leave Sunday morning completely open.',opening)
+ const swim=post(2,rest>=0?'Agreed. With two strength sessions and a swim this week, there’s no reason to squeeze in another workout.':'Two strength sessions and a swim are plenty for this week. I’d leave tomorrow free.',rest)
+ const gift=state.choices[0]? -1:post(6,'Maya turns 30 on Friday. Alex and Maya took a pottery class together. Could we suggest a handmade mug from that studio?',opening)
+ const budget=post(4,'Alex has $36 left for dining out this week. A dinner at home would keep that available for Sunday.',opening)
+ const food=post(1,'Alex has tomatoes and basil to use up. Pasta would take 25 minutes and needs no extra shopping.',budget)
+ const movie=state.choices[1]? -1:post(5,food>=0?'Could dinner finish in time for an 8 pm movie? Alex and their partner both saved Arrival.':'Alex and their partner both saved Arrival. I’d suggest it for a quiet evening at home.',food)
+ if(food>=0&&movie>=0)post(1,'Yes. Even starting at 6:30 leaves an hour to eat and tidy up before the film.',movie)
+ if(movie>=0&&rest>=0){
+  const question=post(3,'How late would that run? I’d avoid a long film tonight.',movie)
+  if(question>=0)post(5,'It runs 116 minutes. An 8 pm start gets them to the credits before 10.',question)
+ }
+ if(gift>=0&&rest>=0){
+  const pickup=post(6,'I’d put the pickup before the park walk today so it doesn’t become a Sunday errand.',rest)
+  if(pickup>=0&&swim>=0)post(2,'That works. The walk can stay an easy outing with no distance target.',pickup)
+ }
+ for(let i=7;i<state.agents.length;i++){
+  const a=agent(i)
+  if(active(a)&&a.k===-1&&a.limit>0)rows.push([i,a.name,'No new updates for '+a.role+' today.',opening,a.role])
+  else if(active(a)&&hasData(a))post(i,profiles[a.k][3],opening)
+ }
+ const points=[]
+ if(hasData(agent(0))&&state.choices[1]==='added')points.push('Movie night is already in the plan. Keep the rest of the evening clear.')
+ if(hasData(agent(0))&&state.choices[0]==='added')points.push('The gift pickup is on the calendar, so skip any extra reminders.')
+ if(rest>=0||swim>=0)points.push('Leave Sunday morning free'+(swim>=0?' for recovery.':' to unwind.'))
+ if(gift>=0)points.push('Suggest the pottery gift today because it’s personal and the birthday is close.')
+ if(food>=0)points.push('Keep dinner simple with the pasta'+(budget>=0?' to preserve the dining budget.':'.'))
+ if(movie>=0)points.push('Offer Arrival as an option'+(food>=0?' after dinner.':'.'))
+ post(0,points.join(' ')||'No new changes to suggest. Keep Alex’s existing plans.',-1,true)
+ return {start,rows}
+}
+if(!state.morning){
+ // Upgrade the original single-message defaults once, preserving muted assistants.
+ if(state.agents.slice(1,7).every(a=>a?.limit===1))state.agents.slice(1,7).forEach(a=>a.limit=2)
+ state.morning=brief(state.times[0])
+ save()
+}
+let selected=0
+function log(n){
+ modal.close()
+ tab='Team syncs'
+ selected=n
+ window.scrollTo(0,0)
 }
 function syncPage(){
- return `<div class="between"><h2>Daily schedule</h2>${ib('settings','Settings','Sync settings')}</div><div class="grid">${state.times.map((t,i)=>`<div class="box"><div class="row">${icon((i===0?'Sun':i===state.times.length-1?'Moon':'CloudSun'))}<h3>${(i===0?'Morning':i===state.times.length-1?'Evening':'Midday')} sync</h3></div><p>${time(t)} · ${i?'Scheduled':'Briefing ready'}</p>${i?link('settings','Edit schedule'):link('log:0','Read briefing')}</div>`).join('')}</div>
- <div style="margin-top:30px" class="between"><h2>Sync history</h2>${btn('run',icon('RefreshCw',16)+'Run sync','primary')}</div>
- ${state.logs.map((log,i)=>btn('log:'+(i+1),'Team sync #'+(state.logs.length-i)+' · '+log.length+' messages'+icon('ChevronRight'),'card')).join('')}${btn('log:0','Morning sync · '+time(state.times[0])+icon('ChevronRight'),'card')}`
-}
-function brief(){
- let rows=[], used={}
- const add=(i,m)=>{if(active(agent(i))&& (used[i]||0)<agent(i).limit){rows.push([i,agent(i).name,m]);used[i]=(used[i]||0)+1}}
- add(0,'What can we fit into Saturday while keeping the evening relaxed?')
- state.agents.forEach((a,i)=>{if(i&&active(a))add(i,!hasData(a)?'No connected update for '+a.role+'.':profiles[a.k][3])})
- const available=i=>used[i]&&hasData(agent(i))
- add(0,available(1)&&available(5)?'The pasta takes 25 minutes. '+(state.choices[1]==='added'?'Arrival is booked in the plan after dinner.':state.choices[1]?'I’ll leave the rest of the evening open.':'That leaves time for the film at 8. Shall I add it?'):'I’ll keep some space between plans for you to unwind.')
- return rows
-}
-function log(n){
- const rows=n?state.logs[n-1]:brief()
- show(n?'Team sync':'Morning sync',`<small>${rows.length} messages · ${new Set(rows.map(r=>r[0])).size} assistants</small>`+rows.map(([i,name,m])=>`<div class="row" style="align-items:start;margin-top:19px">${face(i)}<div><strong>${esc(name)}</strong>${esc(m)}</div></div>`).join('')+'<br>'+link('all','Review suggestions'))
+ const record=selected?state.logs[selected-1]:state.morning
+ const rows=record.rows||record
+ const title=selected?'Team sync #'+(state.logs.length-selected+1):'Morning sync'
+ const count=new Set(rows.map(r=>r[0])).size
+ const messages=rows.map(([i,name,text,parent,role,summary],index)=>{
+  const reply=rows[parent]
+  const minute=record.start?Number(record.start.slice(0,2))*60+Number(record.start.slice(3))+Math.floor(index/2):0
+  const clock=String(Math.floor(minute/60)%24).padStart(2,'0')+':'+String(minute%60).padStart(2,'0')
+  return `<article id="post-${index}" class="post ${summary?'decision':''}">${face(i,40)}<div>
+  <div class="byline"><strong>${esc(name)}</strong><small>${summary?'Coordinator’s take':esc(role)}</small><time>${record.start?time(clock):''}</time></div>
+  ${reply?btn('jump:'+parent,'↳ '+esc(reply[1])+' · '+esc(reply[2].slice(0,48))+(reply[2].length>48?'…':''),'reply'):''}
+  <p>${esc(text)}</p></div></article>`
+ }).join('')
+ const history=(n,t)=>btn('log:'+n,icon('MessageCircle',17)+esc(t),'room '+(selected===n?'active':''))
+ return `<div class="board"><section class="panel">
+ <div class="between boardhead"><div><h2>${title}</h2><small>${count} assistants · ${rows.length} messages</small></div><span class="readonly">Read only</span></div>
+ ${messages||'<p class="box">No assistants shared an update. Check their access and message limits in My team.</p>'}</section>
+ <section class="rail"><div class="box"><div class="between"><h3>Daily syncs</h3>${ib('settings','Settings','Sync settings')}</div>
+ ${state.times.map((t,i)=>`<div class="room">${icon(i===0?'Sun':i===state.times.length-1?'Moon':'CloudSun',17)}${i===0?'Morning':i===state.times.length-1?'Evening':'Midday'}<time>${time(t)}</time></div>`).join('')}
+ ${btn('run',icon('RefreshCw',16)+'Run new sync','primary')}</div>
+ <div class="box"><h3>History</h3>${state.logs.map((_,i)=>history(i+1,'Team sync #'+(state.logs.length-i))).join('')}${history(0,'Morning sync')}</div></section></div>`
 }
 const field=(title,name,value='',type='text',extra='')=>`<label>${title}<input class="field" name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`
 const select=(title,name,items,val)=>`<label>${title}<select class="field" name="${name}">${items.map((v,i)=>`<option value="${i}" ${i===val?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`
@@ -331,7 +435,7 @@ function configure(i,k){
  '<small>Zero silences this assistant in syncs. Instructions are saved for a future AI connection. Demo replies follow preset scripts.</small>'+
  (i>0?btn('remove:'+i,'Remove assistant','link'):''),i<0?'Add assistant':'Save changes',f=>{
  state.agents[i<0?state.agents.length:i]={...a,name:f.get('name').trim(),role:f.get('role').trim(),scope:f.getAll('scope').map(Number),limit:+f.get('limit'),tone:tones[+f.get('tone')],end:f.get('end')||'',prompt:f.get('prompt')}
- tab='My team'
+ if(tab!=='Direct chat'||i<0)tab='My team'
  })
 }
 function settings(){
@@ -361,6 +465,12 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]')
  if(!b)return
  const [act,id]=b.dataset.act.split(':'),i=+id
+ if(act==='jump'){
+  const el=$('#post-'+i)
+  el.scrollIntoView({block:'center'})
+  el.animate([{background:'#dfe3ff'},{background:'white'}],1200)
+  return
+ }
  const close=()=>{modal.close();$('aside').classList.remove('open')}
  const actions={
  menu:()=>$('aside').classList.add('open'),close,
@@ -368,18 +478,19 @@ document.addEventListener('click',e=>{
  add:()=>show('Add assistant','<div class="stack">'+btn('new:-1',icon('Plus')+'Create from scratch','primary')+'<small>Start from a template</small>'+[7,8,9,1,2,3,4,5,6].map(k=>btn('new:'+k,face(k)+'<span><strong>'+profiles[k][1]+'</strong><small>'+profiles[k][4]+'</small></span>','who')).join('')+'</div>'),
  new:()=>configure(-1,i),edit:()=>configure(i),settings,
  remove:()=>show('Remove assistant?','<div class="stack">This removes '+esc(agent(i).name)+' and their chat. Saved syncs and plans stay in place.'+btn('confirm:'+i,'Remove','primary')+'</div>'),
- confirm:()=>{state.agents[i]=null;delete state.messages[i];close()},
- chat:()=>chat(i),ask:()=>send(i,profiles[agent(i).k][4]),
+ confirm:()=>{state.agents[i]=null;delete state.messages[i];tab='My team';close()},
+ recap:()=>send(0,'Summarize the last sync'),chat:()=>chat(i),ask:()=>send(i,profiles[agent(i).k][4]),
  event:()=>plan(i),idea:()=>plan(-1,i),
  delete:()=>{const [ev]=state.events.splice(i,1);delete state.choices[ev[6]];close()},
  check:()=>state.events[i][5]=!state.events[i][5],
  all:()=>show('From your team',cards()),
  dismiss:()=>{state.choices[i]='dismissed';if(modal.open)actions.all()},
  alerts:()=>{state.seen=true;show('Notifications',btn('log:0',icon('Sun')+'Your morning sync is ready','secondary')+cards())},
- run:()=>{state.logs.unshift(brief());log(1)},log:()=>log(i)
+ run:()=>{state.logs.unshift(brief(new Date().toTimeString().slice(0,5)));log(1)},log:()=>log(i)
  }
  actions[act]()
- save();render()
+ save()
+ if(act!=='ask'&&act!=='recap')render()
 })
 render()
 </script>
